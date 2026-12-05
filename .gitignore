@@ -1,0 +1,15 @@
+# Sensitive configuration & environment variables
+config.js
+.env
+.env.*
+!.env.example
+
+# Vercel & dependencies
+.vercel
+node_modules/
+
+# OS & editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -13,30 +13,48 @@ import {
 
 // =========================================
 // Firebase Configuration & Initialization
+// Reads from window.ENV provided by config.js (gitignored)
 // =========================================
+const env = window.ENV || {};
 const firebaseConfig = {
-  apiKey: "AIzaSyDk2ifwNHpiLoie7taMCmLwR4UP2MSmhFo",
-  authDomain: "week12-83963.firebaseapp.com",
-  databaseURL: "https://week12-83963-default-rtdb.firebaseio.com",
-  projectId: "week12-83963",
-  storageBucket: "week12-83963.firebasestorage.app",
-  messagingSenderId: "1007267498335",
-  appId: "1:1007267498335:web:13bf4fb2974dbd8b520eea",
-  measurementId: "G-E7RGFSWC94"
+  apiKey: env.FIREBASE_API_KEY || "",
+  authDomain: env.FIREBASE_AUTH_DOMAIN || "",
+  databaseURL: env.FIREBASE_DATABASE_URL || "",
+  projectId: env.FIREBASE_PROJECT_ID || "",
+  storageBucket: env.FIREBASE_STORAGE_BUCKET || "",
+  messagingSenderId: env.FIREBASE_MESSAGING_SENDER_ID || "",
+  appId: env.FIREBASE_APP_ID || "",
+  measurementId: env.FIREBASE_MEASUREMENT_ID || ""
 };
 
-const app = initializeApp(firebaseConfig);
+const hasFirebaseConfig = Boolean(
+  firebaseConfig.apiKey &&
+  firebaseConfig.databaseURL &&
+  firebaseConfig.projectId
+);
 
-// Safely initialize Analytics (avoids blocking app in unsupported environments)
-try {
-  getAnalytics(app);
-} catch (err) {
-  console.warn("Firebase Analytics 未啟用：", err.message);
+let app = null;
+let database = null;
+let webLinkRef = null;
+
+if (hasFirebaseConfig) {
+  app = initializeApp(firebaseConfig);
+
+  // Safely initialize Analytics (avoids blocking app in unsupported environments)
+  if (firebaseConfig.measurementId) {
+    try {
+      getAnalytics(app);
+    } catch (err) {
+      console.warn("Firebase Analytics 未啟用：", err.message);
+    }
+  }
+
+  // Initialize Realtime Database and point to the "webLink" branch
+  database = getDatabase(app);
+  webLinkRef = ref(database, "webLink");
+} else {
+  console.warn("未偵測到完整的 window.ENV Firebase 設定，雲端儲存功能暫時停用。");
 }
-
-// Initialize Realtime Database and point to the "webLink" branch
-const database = getDatabase(app);
-const webLinkRef = ref(database, "webLink");
 
 // =========================================
 // Application State
@@ -373,6 +391,11 @@ function renderCompositeQRCode() {
 // Firebase Realtime Database (webLink)
 // =========================================
 async function saveUrlToDatabase() {
+  if (!webLinkRef) {
+    showToast("尚未設定 Firebase 環境變數，請檢查 config.js 或 Vercel 設定", true);
+    return;
+  }
+
   const urlText = state.text.trim();
   const noteText = urlNoteInput.value.trim();
 
@@ -411,6 +434,11 @@ async function saveUrlToDatabase() {
 }
 
 async function deleteWebLink(key) {
+  if (!database) {
+    showToast("尚未連線至 Firebase 資料庫", true);
+    return;
+  }
+
   try {
     await remove(ref(database, `webLink/${key}`));
     showToast("已從資料庫移除該筆網址");
@@ -505,6 +533,17 @@ function renderWebLinkList(items) {
 }
 
 function subscribeWebLinks() {
+  if (!webLinkRef) {
+    updateDbStatus("error", "未設定");
+    historyList.innerHTML = `
+      <div class="text-center py-6 px-4 border border-[#D9B574]/35 bg-[#D9B574]/10 text-xs text-[#D9B574] space-y-1">
+        <p class="font-medium">尚未載入 Firebase 設定</p>
+        <p class="text-[11px] opacity-80">本機請確認 config.js 存在，或於 Vercel 設定 FIREBASE_* 環境變數。</p>
+      </div>
+    `;
+    return;
+  }
+
   updateDbStatus("loading", "連線中");
 
   onValue(
