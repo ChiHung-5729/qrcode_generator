@@ -1,0 +1,681 @@
+/* =========================================
+   Quiet-Luxury Architectural Blueprint Tokens
+   ========================================= */
+:root {
+  --bp-void: #06101b;
+  --bp-chrome: #081523;
+  --bp-canvas: #0a1a2b;
+  --bp-input: rgba(5, 14, 24, 0.58);
+  --bp-grid-line: rgba(145, 192, 226, 0.055);
+  --bp-grid-major: rgba(145, 192, 226, 0.1);
+  --bp-line: rgba(168, 208, 236, 0.16);
+  --bp-line-strong: rgba(188, 222, 246, 0.34);
+  --bp-ink: #f1f6fa;
+  --bp-ink-secondary: #9bb1c4;
+  --bp-ink-muted: #5d768d;
+  --bp-accent: #67d5c4;
+  --bp-accent-dim: rgba(103, 213, 196, 0.12);
+  --bp-accent-border: rgba(103, 213, 196, 0.38);
+  --bp-warn: #d9b574;
+  --bp-danger: #d98282;
+}
+
+/* =========================================
+   Base Typography & Blueprint Canvas
+   ========================================= */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--bp-canvas);
+  color: var(--bp-ink);
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bp-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+.bp-display-font {
+  font-family: 'Archivo Black', 'Inter', 'Noto Sans TC', sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.bp-halftone-text {
+  color: transparent;
+  background-image: radial-gradient(rgba(205, 228, 244, 0.85) 1.35px, rgba(114, 152, 182, 0.22) 1.35px);
+  background-size: 4px 4px;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.bp-grid-canvas {
+  background-color: var(--bp-canvas);
+  background-image:
+    linear-gradient(to right, var(--bp-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bp-grid-line) 1px, transparent 1px),
+    linear-gradient(to right, var(--bp-grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bp-grid-major) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 200px 200px, 200px 200px;
+}
+
+/* =========================================
+   Minimalist Luxury Boot Preloader
+   ========================================= */
+body.bp-loading {
+  overflow: hidden;
+}
+
+.bp-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: #06101b;
+  background-image:
+    radial-gradient(circle at 50% 48%, rgba(103, 213, 196, 0.09) 0%, rgba(10, 26, 43, 0.35) 45%, rgba(5, 12, 20, 0.98) 78%),
+    linear-gradient(to right, rgba(145, 192, 226, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(145, 192, 226, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
+  cursor: pointer;
+}
+
+.bp-loader-overlay.is-done {
+  opacity: 0;
+  transform: scale(1.02);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.bp-loader-core {
+  width: 100%;
+  max-width: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+}
+
+.bp-loader-ring-cw {
+  transform-origin: 48px 48px;
+  animation: bpSpinCW 14s linear infinite;
+}
+
+.bp-loader-ring-ccw {
+  transform-origin: 48px 48px;
+  animation: bpSpinCCW 7s linear infinite;
+}
+
+@keyframes bpSpinCW {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes bpSpinCCW {
+  from { transform: rotate(360deg); }
+  to   { transform: rotate(0deg); }
+}
+
+.bp-qr-cell {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bpQrPulse 1.4s ease-in-out infinite;
+}
+
+.bp-qr-c1 { animation-delay: 0.00s; }
+.bp-qr-c2 { animation-delay: 0.12s; }
+.bp-qr-c3 { animation-delay: 0.24s; }
+.bp-qr-c4 { animation-delay: 0.16s; }
+.bp-qr-c5 { animation-delay: 0.28s; }
+.bp-qr-c6 { animation-delay: 0.40s; }
+.bp-qr-c7 { animation-delay: 0.32s; }
+.bp-qr-c8 { animation-delay: 0.44s; }
+.bp-qr-c9 { animation-delay: 0.56s; }
+
+@keyframes bpQrPulse {
+  0%, 100% { opacity: 0.18; transform: scale(0.82); }
+  45%      { opacity: 0.95; transform: scale(1); }
+}
+
+.bp-loader-track {
+  width: 100%;
+  height: 1px;
+  background: rgba(168, 208, 236, 0.16);
+  position: relative;
+  overflow: hidden;
+}
+
+.bp-loader-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(103, 213, 196, 0.35) 0%, #67d5c4 75%, #f1f6fa 100%);
+  box-shadow: 0 0 12px rgba(103, 213, 196, 0.65);
+  transition: width 0.06s linear;
+}
+
+/* =========================================
+   Ambient Liquid Orbs, Telemetry & Grain
+   ========================================= */
+.bp-ambient-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bp-liquid-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(82px);
+  opacity: 0.32;
+  will-change: transform;
+}
+
+.bp-liquid-orb-1 {
+  width: 480px;
+  height: 480px;
+  top: 2%;
+  left: 6%;
+  background: radial-gradient(circle, rgba(103, 213, 196, 0.55) 0%, rgba(44, 134, 186, 0.24) 54%, transparent 74%);
+  animation: liquidDriftA 26s ease-in-out infinite alternate;
+}
+
+.bp-liquid-orb-2 {
+  width: 560px;
+  height: 560px;
+  bottom: -90px;
+  right: 4%;
+  background: radial-gradient(circle, rgba(118, 186, 238, 0.48) 0%, rgba(34, 96, 148, 0.22) 55%, transparent 74%);
+  animation: liquidDriftB 32s ease-in-out infinite alternate;
+}
+
+.bp-liquid-orb-3 {
+  width: 380px;
+  height: 380px;
+  top: 34%;
+  left: 44%;
+  background: radial-gradient(circle, rgba(103, 213, 196, 0.38) 0%, rgba(92, 162, 212, 0.16) 58%, transparent 76%);
+  animation: liquidDriftC 28s ease-in-out infinite alternate;
+}
+
+@keyframes liquidDriftA {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(65px, 40px, 0) scale(1.06); }
+  100% { transform: translate3d(-30px, 75px, 0) scale(0.96); }
+}
+
+@keyframes liquidDriftB {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-75px, -35px, 0) scale(1.05); }
+  100% { transform: translate3d(35px, -70px, 0) scale(0.96); }
+}
+
+@keyframes liquidDriftC {
+  0%   { transform: translate3d(-25px, 20px, 0) scale(0.96); }
+  100% { transform: translate3d(50px, -40px, 0) scale(1.06); }
+}
+
+#bgTelemetryCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.bp-vignette-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 40% at 50% 0%, rgba(103, 213, 196, 0.055), transparent 62%),
+    radial-gradient(circle at 50% 50%, transparent 50%, rgba(4, 10, 18, 0.58) 100%);
+}
+
+.bp-vignette-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* =========================================
+   Left Subtle Architectural Ruler Rail
+   ========================================= */
+.bp-ruler-rail {
+  width: 24px;
+  flex-shrink: 0;
+  background-color: rgba(7, 19, 32, 0.65);
+  border-right: 1px solid var(--bp-line);
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 19px,
+      rgba(168, 208, 236, 0.18) 19px,
+      rgba(168, 208, 236, 0.18) 20px
+    );
+  background-size: 6px 100%;
+  background-position: right top;
+  background-repeat: no-repeat;
+}
+
+/* =========================================
+   Liquid Frosted Glass Panels (Refined)
+   ========================================= */
+.bp-glass-panel {
+  position: relative;
+  border-radius: 2px;
+  background:
+    linear-gradient(
+      140deg,
+      rgba(220, 240, 255, 0.09) 0%,
+      rgba(140, 196, 236, 0.03) 38%,
+      rgba(8, 22, 36, 0.36) 72%,
+      rgba(103, 213, 196, 0.06) 100%
+    ),
+    rgba(9, 24, 40, 0.42);
+  backdrop-filter: blur(24px) saturate(165%) brightness(1.06);
+  -webkit-backdrop-filter: blur(24px) saturate(165%) brightness(1.06);
+  border: 1px solid rgba(182, 220, 246, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 246, 255, 0.26),
+    inset 1px 0 0 rgba(210, 236, 252, 0.1),
+    inset 0 -1px 0 rgba(103, 213, 196, 0.1),
+    0 20px 50px rgba(3, 9, 17, 0.42);
+  overflow: hidden;
+}
+
+/* Delicate optical specular sheen along top edge */
+.bp-glass-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(232, 246, 255, 0.48) 35%,
+    rgba(103, 213, 196, 0.35) 58%,
+    transparent 100%
+  );
+}
+
+/* Liquid cursor-reactive highlight */
+.bp-glass-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--sheen-opacity, 0);
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    440px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(205, 242, 255, 0.15),
+    rgba(103, 213, 196, 0.07) 36%,
+    transparent 68%
+  );
+}
+
+.bp-glass-panel > :not(.bp-corner-tl):not(.bp-corner-br) {
+  position: relative;
+  z-index: 1;
+}
+
+.bp-glass-header {
+  background:
+    linear-gradient(180deg, rgba(215, 238, 255, 0.06) 0%, rgba(8, 22, 36, 0.5) 100%),
+    rgba(7, 20, 34, 0.56);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  box-shadow:
+    inset 0 -1px 0 rgba(188, 222, 246, 0.14),
+    0 8px 24px rgba(3, 9, 17, 0.25);
+}
+
+/* Hairline minimal corner accents (1px, understated) */
+.bp-corner-tl,
+.bp-corner-br {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.bp-corner-tl {
+  top: 0;
+  left: 0;
+  border-top: 1px solid rgba(103, 213, 196, 0.72);
+  border-left: 1px solid rgba(103, 213, 196, 0.72);
+}
+
+.bp-corner-br {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1px solid rgba(103, 213, 196, 0.72);
+  border-right: 1px solid rgba(103, 213, 196, 0.72);
+}
+
+/* =========================================
+   Navigation, Reveals & Micro-Motion
+   ========================================= */
+.nav-scroll-link {
+  position: relative;
+}
+
+.nav-scroll-link::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 2px;
+  height: 1px;
+  background: var(--bp-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-scroll-link:hover::after {
+  transform: scaleX(1);
+}
+
+.bp-reveal {
+  animation: bpRevealUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bp-reveal-delay-1 { animation-delay: 0.06s; }
+.bp-reveal-delay-2 { animation-delay: 0.14s; }
+
+@keyframes bpRevealUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bp-sync-flash {
+  animation: syncFlash 0.45s ease-out;
+}
+
+@keyframes syncFlash {
+  0%   { background-color: rgba(103, 213, 196, 0.28); border-color: var(--bp-accent); }
+  100% { background-color: rgba(103, 213, 196, 0.08); border-color: rgba(103, 213, 196, 0.32); }
+}
+
+/* =========================================
+   Inputs, Selects & Minimalist Buttons
+   ========================================= */
+.bp-input {
+  background-color: var(--bp-input);
+  border: 1px solid var(--bp-line);
+  color: var(--bp-ink);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 4px rgba(2, 8, 16, 0.45);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.bp-input::placeholder {
+  color: var(--bp-ink-muted);
+}
+
+.bp-input:focus {
+  outline: none;
+  border-color: var(--bp-accent-border);
+  box-shadow:
+    inset 0 1px 4px rgba(2, 8, 16, 0.55),
+    0 0 0 1px rgba(103, 213, 196, 0.22);
+  background-color: rgba(5, 14, 24, 0.78);
+}
+
+.bp-btn {
+  border-radius: 2px;
+  border: 1px solid var(--bp-line-strong);
+  background-color: rgba(11, 28, 46, 0.42);
+  color: var(--bp-ink-secondary);
+  box-shadow: inset 0 1px 0 rgba(220, 240, 255, 0.08);
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.1s ease;
+  cursor: pointer;
+}
+
+.bp-btn:hover {
+  background-color: rgba(168, 208, 236, 0.1);
+  border-color: rgba(215, 236, 252, 0.6);
+  color: var(--bp-ink);
+}
+
+.bp-btn-accent {
+  border-radius: 2px;
+  border: 1px solid var(--bp-accent-border);
+  background: linear-gradient(180deg, rgba(103, 213, 196, 0.14) 0%, rgba(103, 213, 196, 0.06) 100%);
+  color: var(--bp-accent);
+  box-shadow: inset 0 1px 0 rgba(190, 248, 238, 0.18);
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.1s ease;
+  cursor: pointer;
+}
+
+.bp-btn-accent:hover {
+  background: var(--bp-accent);
+  border-color: var(--bp-accent);
+  color: var(--bp-void);
+  box-shadow: 0 0 20px rgba(103, 213, 196, 0.26);
+}
+
+.bp-btn-primary {
+  border-radius: 2px;
+  border: 1px solid rgba(241, 246, 250, 0.9);
+  background: linear-gradient(180deg, #f5f9fc 0%, #e1edf5 100%);
+  color: #071523;
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 14px rgba(3, 10, 18, 0.3);
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.1s ease;
+  cursor: pointer;
+}
+
+.bp-btn-primary:hover {
+  background: linear-gradient(180deg, #7be2d2 0%, #67d5c4 100%);
+  border-color: var(--bp-accent);
+  color: var(--bp-void);
+  box-shadow: 0 0 22px rgba(103, 213, 196, 0.3);
+}
+
+/* =========================================
+   Custom Color Picker & Precision Slider
+   ========================================= */
+input[type="color"] {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 1px solid var(--bp-line-strong);
+  background: transparent;
+  padding: 2px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: none; border-radius: 1px; }
+input[type="color"]::-moz-color-swatch { border: none; border-radius: 1px; }
+
+.bp-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    var(--bp-accent) 0%,
+    var(--bp-accent) var(--range-pct, 50%),
+    rgba(168, 208, 236, 0.2) var(--range-pct, 50%),
+    rgba(168, 208, 236, 0.2) 100%
+  );
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+.bp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #f1f6fa;
+  border: 2px solid var(--bp-void);
+  box-shadow: 0 0 0 1px var(--bp-accent), 0 0 10px rgba(103, 213, 196, 0.4);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.bp-range::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 1px #ffffff, 0 0 14px rgba(103, 213, 196, 0.65);
+}
+
+.bp-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #f1f6fa;
+  border: 2px solid var(--bp-void);
+  box-shadow: 0 0 0 1px var(--bp-accent), 0 0 10px rgba(103, 213, 196, 0.4);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+/* =========================================
+   Style Selector, Preview Viewport & Emoji
+   ========================================= */
+.style-option-btn {
+  background-color: var(--bp-input);
+  border: 1px solid var(--bp-line);
+  border-radius: 2px;
+  position: relative;
+}
+
+.style-option-btn:hover {
+  border-color: var(--bp-line-strong);
+  background-color: rgba(168, 208, 236, 0.06);
+}
+
+.style-option-btn.is-active {
+  background-color: var(--bp-accent-dim);
+  border-color: var(--bp-accent-border);
+}
+
+.style-option-btn.is-active .style-preview-icon {
+  border-color: var(--bp-accent-border);
+  background-color: rgba(6, 16, 27, 0.85);
+}
+
+.style-option-btn.is-active .style-preview-icon svg {
+  fill: var(--bp-accent);
+}
+
+.preview-stage-bg {
+  background-color: rgba(5, 15, 25, 0.56);
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(103, 213, 196, 0.1) 0%, transparent 62%),
+    linear-gradient(to right, rgba(168, 208, 236, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(168, 208, 236, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 20px 20px, 20px 20px;
+  box-shadow: inset 0 2px 12px rgba(2, 8, 16, 0.55);
+}
+
+.emoji-btn {
+  background-color: var(--bp-input);
+  border: 1px solid var(--bp-line);
+  border-radius: 2px;
+}
+
+.emoji-btn:hover {
+  border-color: var(--bp-line-strong);
+  background-color: rgba(168, 208, 236, 0.08);
+}
+
+.emoji-btn.is-active {
+  background-color: var(--bp-accent-dim);
+  border-color: var(--bp-accent-border);
+}
+
+/* =========================================
+   Cloud History List & Scrollbar
+   ========================================= */
+.history-list {
+  max-height: 356px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(168, 208, 236, 0.25) transparent;
+}
+
+.history-list::-webkit-scrollbar { width: 4px; }
+.history-list::-webkit-scrollbar-track { background: transparent; }
+.history-list::-webkit-scrollbar-thumb { background-color: rgba(168, 208, 236, 0.24); }
+.history-list::-webkit-scrollbar-thumb:hover { background-color: var(--bp-accent); }
+
+.history-item {
+  animation: fadeSlideIn 0.2s ease-out;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(-3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================
+   Status Dot Pulse
+   ========================================= */
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  display: inline-block;
+}
+
+.status-dot.connected {
+  background-color: var(--bp-accent);
+  box-shadow: 0 0 8px rgba(103, 213, 196, 0.6);
+}
+
+.status-dot.loading {
+  background-color: var(--bp-warn);
+  animation: pulseDot 1.3s infinite ease-in-out;
+}
+
+.status-dot.error {
+  background-color: var(--bp-danger);
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.85); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-liquid-orb,
+  .bp-loader-ring-cw,
+  .bp-loader-ring-ccw,
+  .bp-qr-cell,
+  .bp-reveal {
+    animation: none;
+  }
+}

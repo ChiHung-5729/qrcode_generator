@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRCODE_GENERATOR</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Google Fonts: Archivo Black, Inter, JetBrains Mono & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body
+  class="bp-grid-canvas bp-loading min-h-screen text-[#F1F6FA] flex flex-col antialiased selection:bg-[#67D5C4] selection:text-[#06101B] relative overflow-x-hidden">
+
+  <!-- Minimalist Architectural Preloader -->
+  <div id="bootLoader" class="bp-loader-overlay" role="status" aria-live="polite" aria-label="系統載入中">
+    <div class="bp-loader-core">
+      <!-- Minimal Precision Emblem -->
+      <svg viewBox="0 0 96 96" class="w-20 h-20" fill="none" aria-hidden="true">
+        <circle cx="48" cy="48" r="44" stroke="rgba(168, 208, 236, 0.16)" stroke-width="1" stroke-dasharray="2 5"
+          class="bp-loader-ring-cw" />
+        <circle cx="48" cy="48" r="36" stroke="rgba(103, 213, 196, 0.52)" stroke-width="1" stroke-dasharray="24 22"
+          class="bp-loader-ring-ccw" />
+        <rect x="29" y="29" width="38" height="38" stroke="rgba(188, 222, 246, 0.28)" stroke-width="1" />
+        <rect x="35" y="35" width="7" height="7" fill="#F1F6FA" class="bp-qr-cell bp-qr-c1" />
+        <rect x="44.5" y="35" width="7" height="7" fill="#67D5C4" class="bp-qr-cell bp-qr-c2" />
+        <rect x="54" y="35" width="7" height="7" fill="#F1F6FA" class="bp-qr-cell bp-qr-c3" />
+        <rect x="35" y="44.5" width="7" height="7" fill="#67D5C4" class="bp-qr-cell bp-qr-c4" />
+        <rect x="44.5" y="44.5" width="7" height="7" fill="#F1F6FA" class="bp-qr-cell bp-qr-c5" />
+        <rect x="54" y="44.5" width="7" height="7" fill="#9BB1C4" class="bp-qr-cell bp-qr-c6" />
+        <rect x="35" y="54" width="7" height="7" fill="#F1F6FA" class="bp-qr-cell bp-qr-c7" />
+        <rect x="44.5" y="54" width="7" height="7" fill="#9BB1C4" class="bp-qr-cell bp-qr-c8" />
+        <rect x="54" y="54" width="7" height="7" fill="#67D5C4" class="bp-qr-cell bp-qr-c9" />
+      </svg>
+
+      <div class="w-full space-y-3">
+        <div class="flex items-baseline justify-between">
+          <span class="bp-mono text-xs tracking-[0.22em] text-[#F1F6FA]">QRCODE_IO</span>
+          <span id="bootPercent" class="bp-mono text-xs tracking-[0.08em] text-[#67D5C4]">00%</span>
+        </div>
+
+        <div class="bp-loader-track">
+          <div id="bootBarFill" class="bp-loader-fill"></div>
+        </div>
+
+        <p id="bootStatusText" class="bp-mono text-[10px] tracking-[0.12em] text-[#5D768D] text-center">
+          INITIALIZING ENGINE
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient Liquid Light Layer -->
+  <div class="bp-ambient-layer" aria-hidden="true">
+    <div class="bp-liquid-orb bp-liquid-orb-1"></div>
+    <div class="bp-liquid-orb bp-liquid-orb-2"></div>
+    <div class="bp-liquid-orb bp-liquid-orb-3"></div>
+  </div>
+
+  <!-- Background Ticking Numbers & Code Canvas -->
+  <canvas id="bgTelemetryCanvas" aria-hidden="true"></canvas>
+
+  <!-- Atmospheric Vignette & Fine Grain -->
+  <div class="bp-vignette-grain" aria-hidden="true"></div>
+
+  <!-- Outer Frame with Slim Drafting Ruler -->
+  <div class="relative z-10 flex flex-grow min-h-screen w-full">
+
+    <!-- Slim Vertical Ruler Rail -->
+    <aside
+      class="bp-ruler-rail hidden sm:flex flex-col justify-between items-center py-4 bp-mono text-[8px] text-[#5D768D] select-none"
+      aria-hidden="true">
+      <span>00</span>
+      <span>FF</span>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-grow flex flex-col min-w-0">
+
+      <!-- Sleek Single-Row Frosted Glass Header -->
+      <header class="w-full bp-glass-header border-b border-[#A8D0EC]/15 sticky top-0 z-40">
+        <div class="max-w-[1400px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <!-- Brand -->
+          <div class="flex items-center gap-3">
+            <svg viewBox="0 0 28 28" class="w-5 h-5 shrink-0" fill="none" aria-hidden="true">
+              <path d="M14 4L6 24M14 4L22 24M8.5 18H19.5" stroke="#67D5C4" stroke-width="1.6" stroke-linecap="square" />
+              <circle cx="14" cy="5" r="2" fill="#071421" stroke="#67D5C4" stroke-width="1.4" />
+            </svg>
+            <div class="flex items-baseline gap-2.5">
+              <h1 class="bp-mono text-sm font-medium tracking-[0.16em] text-[#F1F6FA]">QRCODE_IO</h1>
+              <span class="hidden sm:inline bp-mono text-[10px] tracking-[0.08em] text-[#5D768D]">v2.0</span>
+            </div>
+          </div>
+
+          <!-- Minimal Navigation -->
+          <nav class="hidden md:flex items-center gap-6">
+            <a href="#workspace" data-scroll-target="workspace"
+              class="nav-scroll-link text-xs text-[#9BB1C4] hover:text-[#F1F6FA] py-1.5 px-3 transition-colors tracking-[0.04em]">
+              工作台
+            </a>
+            <a href="#cloud-history" data-scroll-target="cloud-history"
+              class="nav-scroll-link text-xs text-[#9BB1C4] hover:text-[#F1F6FA] py-1.5 px-3 transition-colors tracking-[0.04em]">
+              雲端紀錄
+            </a>
+            <a href="#style-settings" data-scroll-target="style-settings"
+              class="nav-scroll-link text-xs text-[#9BB1C4] hover:text-[#F1F6FA] py-1.5 px-3 transition-colors tracking-[0.04em]">
+              樣式設定
+            </a>
+          </nav>
+
+          <!-- Live Status & Quick Export -->
+          <div class="flex items-center gap-4">
+            <div class="hidden sm:flex items-center gap-2 bp-mono text-[10px] tracking-[0.1em] text-[#5D768D]">
+              <span id="liveClockTick">--:--:--</span>
+              <span class="opacity-40">/</span>
+              <span id="headerSystemStatus" class="text-[#67D5C4]">ONLINE</span>
+            </div>
+            <button id="headerExportBtn" type="button"
+              class="bp-btn px-3.5 py-1.5 text-xs tracking-[0.06em] font-medium">
+              匯出 PNG
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace Container -->
+      <main class="flex-grow w-full max-w-[1400px] mx-auto px-5 sm:px-8 py-8 space-y-6">
+
+        <!-- Minimal Editorial Title & Quiet Telemetry Strip -->
+        <section
+          class="bp-reveal flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-[#A8D0EC]/15">
+          <div class="space-y-2.5">
+            <h2 class="bp-display-font text-2xl sm:text-4xl leading-none tracking-[0.04em] uppercase">
+              <span class="text-[#F1F6FA]">ARCHITECT</span>
+              <span class="bp-halftone-text ml-2">QR_MATRIX</span>
+            </h2>
+            <p class="border-l-2 border-[#67D5C4] pl-3.5 text-xs sm:text-[13px] text-[#9BB1C4] font-light">
+              即時繪製、自訂風格與留白邊距，並同步儲存網址至 Firebase <code class="bp-mono text-[#67D5C4] text-xs">/webLink</code>
+            </p>
+          </div>
+
+          <!-- Quiet Key-Value Spec Readouts -->
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 bp-mono text-[11px]">
+            <div class="flex items-center gap-2">
+              <span class="text-[#5D768D]">樣式</span>
+              <span id="telemetryStyle" class="text-[#F1F6FA]">基本款</span>
+            </div>
+            <span class="text-[#A8D0EC]/20 hidden sm:inline">|</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[#5D768D]">尺寸</span>
+              <span id="telemetryDim" class="text-[#F1F6FA]">292×292 px</span>
+            </div>
+            <span class="text-[#A8D0EC]/20 hidden sm:inline">|</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[#5D768D]">容錯</span>
+              <span id="telemetryEcc" class="text-[#F1F6FA]">H 30%</span>
+            </div>
+            <span class="text-[#A8D0EC]/20 hidden sm:inline">|</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[#5D768D]">雲端</span>
+              <span id="telemetryRecords" class="text-[#67D5C4]">0 筆</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- TOP ROW: Input (Left) -> Saved URLs (Middle) -> QR Code Preview (Right) -->
+        <div id="workspace" class="bp-reveal bp-reveal-delay-1 bp-glass-panel grid grid-cols-1 lg:grid-cols-12">
+          <span class="bp-corner-tl" aria-hidden="true"></span>
+          <span class="bp-corner-br" aria-hidden="true"></span>
+
+          <!-- Column 1 (Left): Content Input -->
+          <section
+            class="lg:col-span-4 p-6 border-b lg:border-b-0 lg:border-r border-[#A8D0EC]/15 flex flex-col justify-between gap-5">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <label for="qrInput"
+                  class="text-xs font-medium tracking-[0.04em] text-[#F1F6FA] flex items-center gap-2">
+                  <span class="bp-mono text-[11px] text-[#67D5C4]">01</span>
+                  輸入網址或文字內容
+                </label>
+                <button id="clearBtn" type="button"
+                  class="text-[11px] text-[#5D768D] hover:text-[#D98282] transition-colors">
+                  清空
+                </button>
+              </div>
+
+              <textarea id="qrInput" rows="4"
+                class="bp-input bp-mono w-full px-3.5 py-3 text-xs sm:text-[13px] resize-none leading-relaxed"
+                placeholder="輸入網址（例如 https://example.com）或任意文字..."></textarea>
+
+              <div class="space-y-2.5">
+                <input type="text" id="urlNoteInput" maxlength="60" class="bp-input w-full px-3.5 py-2.5 text-xs"
+                  placeholder="備註名稱（選填，例如：個人作品集）">
+                <button id="saveLinkBtn" type="button"
+                  class="bp-btn-accent w-full py-2.5 px-4 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-xs tracking-[0.06em] flex items-center justify-center gap-2 active:scale-[0.99]">
+                  <i class="fa-solid fa-cloud-arrow-up text-[11px]"></i>
+                  <span>上傳並儲存網址</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Minimal Quick Presets -->
+            <div class="pt-4 border-t border-[#A8D0EC]/12">
+              <span class="block text-[11px] text-[#5D768D] mb-2">快速範例</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="preset-btn bp-btn px-2.5 py-1 text-[11px]"
+                  data-content="https://www.google.com">Google</button>
+                <button type="button" class="preset-btn bp-btn px-2.5 py-1 text-[11px]"
+                  data-content="https://www.youtube.com">YouTube</button>
+                <button type="button" class="preset-btn bp-btn px-2.5 py-1 text-[11px]"
+                  data-content="https://line.me">LINE</button>
+                <button type="button" class="preset-btn bp-btn px-2.5 py-1 text-[11px]"
+                  data-content="WIFI:S:MyWifiNetwork;T:WPA;P:Password123;;">Wi-Fi</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Column 2 (Middle): Saved URLs (Firebase webLink) -->
+          <section id="cloud-history"
+            class="lg:col-span-4 p-6 border-b lg:border-b-0 lg:border-r border-[#A8D0EC]/15 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2">
+                <h3 class="text-xs font-medium tracking-[0.04em] text-[#F1F6FA] flex items-center gap-2">
+                  <span class="bp-mono text-[11px] text-[#67D5C4]">02</span>
+                  已儲存的網址
+                </h3>
+                <span id="historyCount" class="bp-mono text-[10px] text-[#9BB1C4] bg-[#A8D0EC]/10 px-1.5 py-0.5">0
+                  筆</span>
+              </div>
+              <div id="dbStatusBadge"
+                class="bp-mono text-[10px] tracking-[0.06em] text-[#5D768D] flex items-center gap-1.5">
+                <span class="status-dot loading"></span>
+                <span>連線中</span>
+              </div>
+            </div>
+
+            <!-- History List Container -->
+            <div id="historyList" class="history-list flex-grow space-y-2 pr-1">
+              <div class="text-center py-12 text-xs text-[#5D768D]">
+                <i class="fa-solid fa-spinner fa-spin text-sm mb-2 text-[#67D5C4] block"></i>
+                讀取雲端紀錄中...
+              </div>
+            </div>
+          </section>
+
+          <!-- Column 3 (Right): QR Code Live Preview -->
+          <section class="lg:col-span-4 p-6 flex flex-col justify-between gap-4">
+            <div class="w-full space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium tracking-[0.04em] text-[#F1F6FA] flex items-center gap-2">
+                  <span class="bp-mono text-[11px] text-[#67D5C4]">03</span>
+                  即時預覽
+                </span>
+                <span id="statusTag"
+                  class="bp-mono text-[10px] tracking-[0.08em] text-[#67D5C4] border border-[#67D5C4]/30 bg-[#67D5C4]/10 px-2 py-0.5">LIVE</span>
+              </div>
+
+              <!-- Clean Optical Preview Stage -->
+              <div
+                class="preview-stage-bg relative p-5 border border-[#A8D0EC]/18 flex items-center justify-center min-h-[248px] w-full overflow-hidden">
+                <div id="rawQrcode" class="hidden"></div>
+                <canvas id="finalCanvas"
+                  class="max-w-full max-h-[222px] w-auto h-auto shadow-[0_8px_28px_rgba(3,10,18,0.65)] ring-1 ring-[#A8D0EC]/25 transition-transform duration-200 hover:scale-[1.015]"></canvas>
+                <div id="emptyPlaceholder" class="hidden text-center p-6 space-y-2">
+                  <i class="fa-solid fa-qrcode text-2xl text-[#5D768D]"></i>
+                  <p class="text-xs text-[#5D768D]">請於左側輸入網址或文字</p>
+                </div>
+              </div>
+
+              <p id="outputDimText" class="bp-mono text-[11px] text-[#9BB1C4] text-center">
+                輸出尺寸 292 × 292 px · 白邊 16 px
+              </p>
+            </div>
+
+            <!-- Export Actions -->
+            <div class="w-full grid grid-cols-2 gap-2.5">
+              <button id="downloadBtn" type="button"
+                class="bp-btn-primary py-2.5 px-3 font-medium text-xs tracking-[0.05em] flex items-center justify-center gap-2 active:scale-[0.99]">
+                <i class="fa-solid fa-download text-[11px]"></i> 下載 PNG
+              </button>
+              <button id="copyBtn" type="button"
+                class="bp-btn py-2.5 px-3 font-medium text-xs tracking-[0.05em] flex items-center justify-center gap-2 active:scale-[0.99]">
+                <i class="fa-regular fa-copy text-[11px]"></i> 複製圖片
+              </button>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- BOTTOM PANEL: Style Selection & Appearance Parameters -->
+        <section id="style-settings" class="bp-reveal bp-reveal-delay-2 bp-glass-panel">
+          <span class="bp-corner-tl" aria-hidden="true"></span>
+          <span class="bp-corner-br" aria-hidden="true"></span>
+
+          <div class="px-6 py-4 border-b border-[#A8D0EC]/15 flex items-center justify-between">
+            <h3 class="text-xs font-medium tracking-[0.04em] text-[#F1F6FA] flex items-center gap-2">
+              <span class="bp-mono text-[11px] text-[#67D5C4]">04</span>
+              樣式選擇與外觀設定
+            </h3>
+            <button id="resetOptionsBtn" type="button"
+              class="text-[11px] text-[#5D768D] hover:text-[#F1F6FA] transition-colors">
+              恢復預設值
+            </button>
+          </div>
+
+          <!-- Row 1: Style, Colors, Center Icon -->
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#A8D0EC]/12 border-b border-[#A8D0EC]/12">
+
+            <!-- Style Selector -->
+            <div class="p-6 space-y-3">
+              <span class="block text-[11px] text-[#9BB1C4]">QR Code 樣式</span>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button"
+                  class="style-option-btn is-active flex items-center gap-3 p-3 transition-all text-left"
+                  data-style="classic" aria-pressed="true">
+                  <span
+                    class="style-preview-icon w-8 h-8 border border-[#A8D0EC]/20 bg-[#06101B] flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 fill-[#9BB1C4]" aria-hidden="true">
+                      <rect x="2" y="2" width="6" height="6"></rect>
+                      <rect x="10" y="2" width="4" height="4"></rect>
+                      <rect x="16" y="2" width="6" height="6"></rect>
+                      <rect x="2" y="10" width="4" height="4"></rect>
+                      <rect x="10" y="10" width="4" height="4"></rect>
+                      <rect x="18" y="10" width="4" height="4"></rect>
+                      <rect x="2" y="16" width="6" height="6"></rect>
+                      <rect x="10" y="18" width="4" height="4"></rect>
+                      <rect x="16" y="16" width="6" height="6"></rect>
+                    </svg>
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block text-xs font-medium text-[#F1F6FA]">基本款</span>
+                    <span class="block text-[10px] text-[#5D768D]">方形點陣</span>
+                  </span>
+                </button>
+
+                <button type="button" class="style-option-btn flex items-center gap-3 p-3 transition-all text-left"
+                  data-style="dots" aria-pressed="false">
+                  <span
+                    class="style-preview-icon w-8 h-8 border border-[#A8D0EC]/20 bg-[#06101B] flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 fill-[#9BB1C4]" aria-hidden="true">
+                      <circle cx="5" cy="5" r="2.6"></circle>
+                      <circle cx="12" cy="5" r="2.6"></circle>
+                      <circle cx="19" cy="5" r="2.6"></circle>
+                      <circle cx="5" cy="12" r="2.6"></circle>
+                      <circle cx="12" cy="12" r="2.6"></circle>
+                      <circle cx="19" cy="12" r="2.6"></circle>
+                      <circle cx="5" cy="19" r="2.6"></circle>
+                      <circle cx="12" cy="19" r="2.6"></circle>
+                      <circle cx="19" cy="19" r="2.6"></circle>
+                    </svg>
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block text-xs font-medium text-[#F1F6FA]">圓點款</span>
+                    <span class="block text-[10px] text-[#5D768D]">柔和圓點</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Colors -->
+            <div class="p-6 space-y-3">
+              <span class="block text-[11px] text-[#9BB1C4]">配色設定</span>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="flex items-center justify-between px-3 py-2.5 border border-[#A8D0EC]/16 bg-[#050E18]/55">
+                  <div>
+                    <span class="block text-[11px] text-[#9BB1C4]">前景色</span>
+                    <span id="fgColorCode" class="bp-mono text-[11px] text-[#F1F6FA] uppercase">#000000</span>
+                  </div>
+                  <input type="color" id="fgColor" value="#000000" class="w-7 h-7 shrink-0">
+                </div>
+
+                <div class="flex items-center justify-between px-3 py-2.5 border border-[#A8D0EC]/16 bg-[#050E18]/55">
+                  <div>
+                    <span class="block text-[11px] text-[#9BB1C4]">背景色</span>
+                    <span id="bgColorCode" class="bp-mono text-[11px] text-[#F1F6FA] uppercase">#ffffff</span>
+                  </div>
+                  <input type="color" id="bgColor" value="#ffffff" class="w-7 h-7 shrink-0">
+                </div>
+              </div>
+            </div>
+
+            <!-- Center Icon / Logo -->
+            <div class="p-6 space-y-3 md:col-span-2 lg:col-span-1 border-t lg:border-t-0 border-[#A8D0EC]/12">
+              <span class="block text-[11px] text-[#9BB1C4]">中心圖示（選填）</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="flex-grow min-w-[128px]">
+                  <input type="file" id="logoUpload" accept="image/*" class="hidden">
+                  <label for="logoUpload"
+                    class="flex items-center justify-center gap-2 px-3 py-2 border border-dashed border-[#A8D0EC]/30 hover:border-[#67D5C4] bg-[#050E18]/55 text-[#9BB1C4] hover:text-[#F1F6FA] text-xs cursor-pointer transition-colors">
+                    <i class="fa-solid fa-plus text-[10px]"></i>
+                    <span id="uploadLabel" class="truncate">上傳圖檔</span>
+                  </label>
+                </div>
+
+                <div class="flex items-center gap-1">
+                  <button type="button" class="emoji-btn px-2.5 py-1.5 text-sm transition-all" data-emoji="🔗"
+                    title="超連結">🔗</button>
+                  <button type="button" class="emoji-btn px-2.5 py-1.5 text-sm transition-all" data-emoji="⭐"
+                    title="星星">⭐</button>
+                  <button type="button" class="emoji-btn px-2.5 py-1.5 text-sm transition-all" data-emoji="❤️"
+                    title="愛心">❤️</button>
+                  <button type="button" class="emoji-btn px-2.5 py-1.5 text-sm transition-all" data-emoji="🛒"
+                    title="購物">🛒</button>
+                  <button id="clearLogoBtn" type="button"
+                    class="hidden px-2.5 py-1.5 border border-[#D98282]/35 bg-[#D98282]/10 text-[#D98282] hover:bg-[#D98282] hover:text-[#06101B] text-xs transition-colors"
+                    title="移除中心圖示">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Row 2: Size, White Border, Error Correction -->
+          <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#A8D0EC]/12">
+
+            <!-- Size Slider -->
+            <div class="p-6 space-y-3">
+              <div class="flex justify-between items-center text-xs">
+                <span class="text-[#9BB1C4]">解析度尺寸</span>
+                <span id="sizeValue" class="bp-mono text-[#67D5C4]">260 px</span>
+              </div>
+              <input type="range" id="sizeRange" min="160" max="460" step="20" value="260" class="bp-range w-full">
+              <div class="flex justify-between bp-mono text-[10px] text-[#5D768D]">
+                <span>160</span>
+                <span>260</span>
+                <span>460</span>
+              </div>
+            </div>
+
+            <!-- White Border Slider -->
+            <div class="p-6 space-y-3">
+              <div class="flex justify-between items-center text-xs">
+                <span class="text-[#9BB1C4]">白邊寬度</span>
+                <span id="marginValue" class="bp-mono text-[#67D5C4]">16 px</span>
+              </div>
+              <input type="range" id="marginRange" min="0" max="60" step="4" value="16" class="bp-range w-full">
+              <div class="flex justify-between bp-mono text-[10px] text-[#5D768D]">
+                <span>0</span>
+                <span>16</span>
+                <span>60</span>
+              </div>
+            </div>
+
+            <!-- Error Correction Level -->
+            <div class="p-6 space-y-2.5">
+              <div class="flex justify-between items-center text-xs">
+                <span class="text-[#9BB1C4]">容錯等級</span>
+                <span id="correctionText" class="text-[11px] text-[#5D768D]">等級 H (最高 30%)</span>
+              </div>
+              <select id="correctionLevel" class="bp-input w-full text-xs px-3 py-2 cursor-pointer">
+                <option value="L">L — 低 (7% 容錯率)</option>
+                <option value="M">M — 中 (15% 容錯率)</option>
+                <option value="Q">Q — 高 (25% 容錯率)</option>
+                <option value="H" selected>H — 最高 (30%，推薦置入圖示)</option>
+              </select>
+            </div>
+
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Minimalist Footer -->
+      <footer class="w-full border-t border-[#A8D0EC]/12 bg-[#06101B]/80 px-5 sm:px-8 py-5 mt-6">
+        <div
+          class="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#5D768D]">
+          <span class="bp-mono tracking-[0.08em]">© 2026 QRCODE_IO</span>
+          <span class="text-[11px]">本地即時繪製 · 支援網址與 Wi-Fi 格式 · 雲端同步至 Firebase <code
+              class="bp-mono text-[#9BB1C4]">/webLink</code></span>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast"
+    class="fixed bottom-6 right-6 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 ease-out bg-[#071523]/95 backdrop-blur-md border border-[#67D5C4]/50 text-[#F1F6FA] text-xs px-4 py-3 shadow-[0_12px_32px_rgba(0,0,0,0.45)] flex items-center gap-2.5">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-[#67D5C4] text-sm"></i>
+    <span id="toastMsg">通知訊息</span>
+  </div>
+
+  <!-- Main Application Script (ES Module) -->
+  <script type="module" src="script.js"></script>
+</body>
+
+</html>
